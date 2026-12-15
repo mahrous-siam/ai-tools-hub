@@ -179,6 +179,10 @@
     </div>
   </div>
 
+  <div class="warnbox" style="background:#0d1117;border-color:#22303d;color:#c3d0da">
+    <b>الموديلات المفتوحة (Wan 2.2، LTX، Hunyuan) مش بتتشغّل على الموبايل.</b> دي محتاجة كارت شاشة 24 لـ 80 جيجا. البديل إنك تستعملها على سيرفر حد تاني ببلاش — وده اللي في الفلتر اللي اسمه «موديلات مفتوحة». أكترهم مجاني من غير تسجيل، وبعضهم بيطلب حساب Hugging Face مجاني (إيميل وباسورد بس، مفيش كارت ولا رقم تليفون). الصفحات دي بتنام لما محدش يستعملها — افتحها عادي وهي بتصحى.
+  </div>
+
   <h2 class="sec">الأدوات <span id="count"></span></h2>
   <div class="list" id="list"></div>
 
@@ -256,6 +260,36 @@ const TOOLS = [
    what:"يفصل خلفية المنتج ويحط خلفية استوديو — أسرع حاجة لصور المنتجات.",
    lim:"≈100 تصدير في الشهر", wm:"؟", card:"لأ", note:"المجاني للاستخدام الشخصي"},
 
+  // ---------- موديلات مفتوحة اونلاين ----------
+  {n:"LTX Video — لايت ريكس", en:"Lightricks / Hugging Face", cat:"open", tier:"free",
+   url:"https://huggingface.co/spaces/Lightricks/ltx-video-distilled",
+   what:"فيديو من نص أو من صورة، موديل LTX المفتوح. ده اللي جربته بنفسي: طلبت «مج فضي على ترابيزة سودة والكاميرا بتقرّب» وطلع كليب 1.9 ثانية 704x512 من غير شعار.",
+   lim:"مجاني من غير تسجيل ولا كارت (طابور قصير)", wm:"لأ", card:"لأ", note:"مجرّب 15 ديسمبر — أسرع وأسهل واحد فيهم"},
+  {n:"Wan 2.2 — صورة لفيديو", en:"Wan 2.2 I2V / Hugging Face", cat:"open", tier:"free",
+   url:"https://huggingface.co/spaces/prashant-AI-ML/Wan-2.2-pro-Superb",
+   what:"بترفع صورة (مجّك مثلًا) وتكتب حركة، والموديل بيحوّلها فيديو. نسخة 14B كاملة.",
+   lim:"مجاني — لو خلص رصيد الزوار محتاج حساب HF مجاني (إيميل بس)", wm:"؟", card:"لأ", note:"الصفحة شغالة، محتاج ترفع صورة"},
+  {n:"Wan 2.2 Animate", en:"Wan 2.2 Animate / Hugging Face", cat:"open", tier:"free",
+   url:"https://huggingface.co/spaces/alexnasa/Wan2.2-Animate-ZEROGPU",
+   what:"بيحرّك شخصية في صورة بنفس حركة فيديو تاني (كوبي موف) — أو بيستبدل حد بحد.",
+   lim:"مجاني على ZeroGPU (حساب HF مجاني لو الرصيد خلص)", wm:"؟", card:"لأ", note:"محتاج فيديو مرجع + صورة"},
+  {n:"Wan 2.2 Lightning (أسرع)", en:"Wan 2.2 I2V Lightning", cat:"open", tier:"free",
+   url:"https://huggingface.co/spaces/Saravutw/WAN2.2_I2V_LIGHTNING_4-8step_custom",
+   what:"نفس Wan 2.2 بس بنسخة Lightning السريعة (4-8 خطوات بدل 40)، فالانتظار أقل بكتير.",
+   lim:"مجاني على ZeroGPU", wm:"؟", card:"لأ"},
+  {n:"كريا — Wan و LTX", en:"Krea (Wan 2.2 / Wan 2.6 / LTX-2)", cat:"open", tier:"day",
+   url:"https://www.krea.ai/",
+   what:"أكبر تجميعة موديلات مفتوحة في مكان واحد بواجهة نضيفة: Wan 2.2، Wan 2.6، Wan 3.0، LTX-2، HappyWan.",
+   lim:"100 وحدة كل يوم على المجاني", wm:"لأ", card:"لأ", note:"مكتوب عندهم: مش محتاج كارت"},
+  {n:"هونيو فيديو 1.5", en:"HunyuanVideo 1.5", cat:"open", tier:"free",
+   url:"https://huggingface.co/spaces/Xenurox/tencent-HunyuanVideo-1.5",
+   what:"موديل تينسنت المفتوح للفيديو. شغال على Hugging Face.",
+   lim:"محتاج تسجيل دخول بحساب HF", wm:"؟", card:"لأ", note:"مقدرتش أجربه من غير حساب"},
+  {n:"ماجنيفيك (فري بيك) فيديو", en:"Magnific / Freepik video", cat:"open", tier:"cred",
+   url:"https://www.freepik.com/ai/video-generator",
+   what:"فيه Wan 2.6 و Wan 2.2 Animate Move جانب Kling وSeedance وVeo — مكان واحد تقارن فيه.",
+   lim:"بكريدت، ومكتوب عندهم مفيش كارت للتجربة", wm:"؟", card:"للتجربة: لأ"},
+
   // ---------- مدفوع ----------
   {n:"ميدجورني", en:"Midjourney", cat:"paid", tier:"paid", url:"https://www.midjourney.com/",
    what:"أحلى شكل صور في السوق — بس مفيش نسخة مجانية خالص.",
@@ -275,6 +309,7 @@ const CATS = [
   {k:"all", t:"الكل"},
   {k:"img", t:"صور"},
   {k:"vid", t:"فيديو"},
+  {k:"open", t:"موديلات مفتوحة"},
   {k:"aud", t:"صوت"},
   {k:"tool", t:"أدوات مساعدة"},
   {k:"paid", t:"مدفوع"}
