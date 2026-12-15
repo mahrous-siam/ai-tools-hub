@@ -162,13 +162,14 @@
     <label for="p">اكتب اللي عايزه</label>
     <textarea id="p" placeholder="مثال: مج سيراميك أبيض وعليه نقشة فضية، خلفية سودا، إضاءة استوديو"></textarea>
     <div class="styles" id="styles"></div>
+<div class="styles" id="quick" style="margin-top:10px"></div>
     <div class="sizes" id="sizes">
       <button class="size on" data-w="1024" data-h="1024">مربع</button>
       <button class="size" data-w="832" data-h="1216">طولي</button>
       <button class="size" data-w="1216" data-h="832">عرضي</button>
     </div>
     <button class="go" id="go">اعمل الصورة</button>
-    <div class="hint">مجاني بدون تسجيل وبدون كارت. تكتب بالعربي وهو بيترجم الوصف للإنجليزي لوحده. الحد: صورة واحدة كل 45 ثانية، والصورة بيجيلها شعار صغير لـ pollinations في الركن. لو عايز جودة أعلى وبدون شعار، افتح أداة من الكروت تحت.<br>لو الوصف العربي طلع غريب، اكتبه إنجليزي: <span style="direction:ltr;display:inline-block">mug, t-shirt, pattern, black background, studio light</span></div>
+    <div class="hint">مجاني بدون تسجيل وبدون كارت. المولّد المجاني بيفهم <b>الإنجليزي</b> أحسن بكتير من العربي، فدوس على مثال من فوق وهتلاقي الوصف إنجليزي جاهز تعدّل فيه. الحد: صورة واحدة كل 45 ثانية، والصورة بيجيلها شعار صغير لـ pollinations في الركن. عايز جودة أعلى وبدون شعار؟ افتح أداة من الكروت تحت.</div>
     <div class="out" id="out">
       <img class="shot" id="shot" alt="">
       <div class="status" id="st"></div>
@@ -346,6 +347,23 @@ const STYLES = [
   {t:"كرتون", p:", clean vector illustration, flat colors, simple background"},
   {t:"بوستر", p:", advertising poster layout, bold composition, dramatic light"}
 ];
+
+const QUICK = [
+  {t:"مج منتج", p:"white ceramic mug with an ornamental silver pattern, pure black background, studio lighting, product photo"},
+  {t:"لوجو فضي", p:"luxury minimal logo mark, silver metallic, pure black background, centered, no text"},
+  {t:"تيشيرت", p:"white t-shirt mockup with a bold graphic print, studio lighting, plain background"},
+  {t:"واقعي", p:"photorealistic scene, cinematic lighting, 35mm, sharp focus"},
+  {t:"بوستر", p:"advertising poster layout, bold composition, dramatic light, empty space for text"}
+];
+const quickEl = document.getElementById("quick");
+QUICK.forEach(q=>{
+  const b = document.createElement("button");
+  b.className = "style";
+  b.textContent = q.t;
+  b.onclick = ()=>{ document.getElementById("p").value = q.p; setStatus("الوصف إنجليزي جاهز — عدّل فيه براحتك."); };
+  quickEl.appendChild(b);
+});
+
 let styleSuffix = "";
 const stylesEl = document.getElementById("styles");
 STYLES.forEach((s,i)=>{
@@ -378,31 +396,10 @@ const dlEl = document.getElementById("dl");
 
 function setStatus(msg, isErr){ stEl.textContent = msg || ""; stEl.className = "status" + (isErr?" err":""); }
 
-function hasArabic(s){ return /[\u0600-\u06FF]/.test(s); }
-
-async function toEnglish(text){
-  if(!hasArabic(text)) return text;
-  try{
-    const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(
-      "Translate this image description to English. Reply with the English description only, no quotes, no explanation: " + text));
-    if(!r.ok) return "";
-    const t = (await r.text()).trim();
-    if(t.length > 3 && !/free limit|error|wait/i.test(t) && !hasArabic(t)) return t;
-    return "";
-  }catch(e){ return ""; }
-}
-
 async function generate(){
   const raw = (document.getElementById("p").value||"").trim();
   if(raw.length < 3){ setStatus("اكتب وصف الصورة الأول (3 حروف على الأقل).", true); return; }
-  let base = raw;
-  if(hasArabic(raw)){
-    setStatus("بترجم الوصف للإنجليزي…");
-    const en = await toEnglish(raw);
-    if(en){ base = en; setStatus("الوصف بالإنجليزي: " + en); }
-    else { setStatus("الترجمة مش راضية تشتغل دلوقتي — بجرّب الوصف زي ما هو.", true); }
-  }
-  const prompt = base + styleSuffix;
+  const prompt = raw + styleSuffix;
   const seed = Math.floor(Math.random()*1e9);
   const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt)
     + "?width="+W+"&height="+H+"&seed="+seed+"&nologo=true&model=flux";
