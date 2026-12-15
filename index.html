@@ -346,29 +346,10 @@ const QUICK = [
   {t:"واقعي", p:"photorealistic scene, cinematic lighting, 35mm, sharp focus"},
   {t:"بوستر", p:"advertising poster layout, bold composition, dramatic light, empty space for text"}
 ];
-const quickEl = document.getElementById("quick");
-QUICK.forEach(q=>{
-  const b = document.createElement("button");
-  b.className = "style";
-  b.textContent = q.t;
-  b.onclick = ()=>{ document.getElementById("p").value = q.p; setStatus("الوصف إنجليزي جاهز — عدّل فيه براحتك."); };
-  quickEl.appendChild(b);
-});
+
 
 let styleSuffix = "";
-const stylesEl = document.getElementById("styles");
-STYLES.forEach((s,i)=>{
-  const b = document.createElement("button");
-  b.className = "style" + (i===0?"":"");
-  b.textContent = s.t;
-  b.onclick = ()=>{
-    const on = b.classList.contains("on");
-    [...stylesEl.children].forEach(x=>x.classList.remove("on"));
-    if(on){ styleSuffix = ""; }
-    else { b.classList.add("on"); styleSuffix = s.p; }
-  };
-  stylesEl.appendChild(b);
-});
+
 
 let W = 1024, H = 1024;
 document.querySelectorAll(".size").forEach(b=>{
@@ -384,6 +365,15 @@ const outEl = document.getElementById("out");
 const shotEl = document.getElementById("shot");
 const stEl = document.getElementById("st");
 const dlEl = document.getElementById("dl");
+
+const quickEl = document.getElementById("quick");
+QUICK.forEach(q=>{
+  const b = document.createElement("button");
+  b.className = "style";
+  b.textContent = q.t;
+  b.onclick = ()=>{ document.getElementById("p").value = q.p; setStatus("الوصف إنجليزي جاهز — عدّل فيه براحتك."); };
+  quickEl.appendChild(b);
+});
 
 function setStatus(msg, isErr){ stEl.textContent = msg || ""; stEl.className = "status" + (isErr?" err":""); }
 
