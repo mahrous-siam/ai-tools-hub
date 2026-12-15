@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<title>أدوات الذكاء الاصطناعي — صور وفيديو</title>
+<style>
+  :root{
+    --bg:#07070a; --card:#111116; --card2:#16161d; --line:#24242e;
+    --txt:#f1f1f4; --dim:#9595a6; --sil:#d9d9e3; --acc:#8ea2ff;
+    --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --teal:#2dd4bf;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic",Tahoma,system-ui,sans-serif;
+    line-height:1.6; font-size:16px;
+    padding-bottom:40px;
+  }
+  a{color:inherit}
+  .wrap{max-width:720px; margin:0 auto; padding:0 14px}
+
+  header{
+    position:sticky; top:0; z-index:20;
+    background:rgba(7,7,10,.92); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    padding:10px 0 8px;
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .logo{
+    width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+    background:linear-gradient(145deg,#3a3a46,#0e0e13);
+    border:1px solid #34343f; display:grid; place-items:center;
+    font-weight:700; color:var(--sil); font-size:15px;
+  }
+  .brand h1{font-size:16px; margin:0; font-weight:700; letter-spacing:.2px}
+  .brand p{margin:0; font-size:11.5px; color:var(--dim)}
+
+  .search{position:relative}
+  .search input{
+    width:100%; padding:12px 42px 12px 14px; border-radius:14px;
+    background:var(--card2); border:1px solid var(--line); color:var(--txt);
+    font-size:15px; font-family:inherit; outline:none;
+  }
+  .search input:focus{border-color:#3d3d4d}
+  .search .ico{position:absolute; right:14px; top:50%; transform:translateY(-50%); color:var(--dim); font-size:15px}
+
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:10px 0 2px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; padding:7px 14px; border-radius:999px; font-size:13px;
+    background:var(--card2); border:1px solid var(--line); color:var(--dim);
+    cursor:pointer; white-space:nowrap; font-family:inherit;
+  }
+  .chip.on{background:linear-gradient(145deg,#2a2a35,#1a1a22); color:var(--txt); border-color:#41414f}
+
+  h2.sec{font-size:15px; margin:22px 0 10px; color:var(--sil); font-weight:700}
+  h2.sec span{color:var(--dim); font-weight:400; font-size:12.5px}
+
+  /* generator */
+  .gen{
+    background:linear-gradient(180deg,#15151c,#0d0d12);
+    border:1px solid var(--line); border-radius:18px; padding:14px; margin-top:14px;
+  }
+  .gen label{display:block; font-size:12.5px; color:var(--dim); margin-bottom:6px}
+  .gen textarea{
+    width:100%; min-height:78px; resize:vertical; padding:11px 12px;
+    border-radius:12px; background:#0b0b10; border:1px solid var(--line);
+    color:var(--txt); font-family:inherit; font-size:15px; outline:none;
+  }
+  .gen textarea:focus{border-color:#3d3d4d}
+  .styles{display:flex; gap:7px; overflow-x:auto; margin:10px 0 0; padding-bottom:2px; scrollbar-width:none}
+  .styles::-webkit-scrollbar{display:none}
+  .style{
+    flex:0 0 auto; font-size:12px; padding:6px 11px; border-radius:999px;
+    background:#191922; border:1px solid var(--line); color:var(--dim); cursor:pointer; font-family:inherit;
+  }
+  .style.on{color:var(--txt); border-color:#4a4a5c}
+  .sizes{display:flex; gap:7px; margin-top:10px}
+  .size{
+    flex:1; font-size:12.5px; padding:8px 4px; border-radius:11px; text-align:center;
+    background:#191922; border:1px solid var(--line); color:var(--dim); cursor:pointer; font-family:inherit;
+  }
+  .size.on{color:var(--txt); border-color:#4a4a5c; background:#22222c}
+  .go{
+    width:100%; margin-top:12px; padding:14px; border-radius:14px; border:0;
+    background:linear-gradient(145deg,#e6e6ee,#b9b9c8); color:#0a0a0f;
+    font-size:16px; font-weight:700; font-family:inherit; cursor:pointer;
+  }
+  .go:disabled{opacity:.55}
+  .hint{font-size:11.5px; color:var(--dim); margin-top:9px; line-height:1.55}
+  .out{margin-top:12px; display:none}
+  .out.show{display:block}
+  .shot{
+    width:100%; border-radius:14px; border:1px solid var(--line); display:block; background:#0b0b10;
+  }
+  .status{font-size:13px; color:var(--dim); margin-top:9px; min-height:20px}
+  .status.err{color:var(--warn)}
+  .row{display:flex; gap:8px; margin-top:10px}
+  .row a,.row button{
+    flex:1; text-align:center; padding:11px; border-radius:12px; font-size:13.5px;
+    background:var(--card2); border:1px solid var(--line); color:var(--txt);
+    font-family:inherit; cursor:pointer; text-decoration:none;
+  }
+
+  /* cards */
+  .list{display:flex; flex-direction:column; gap:10px; margin-top:10px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 14px;
+  }
+  .card .top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+  .card .nm{font-size:15.5px; font-weight:700; margin:0}
+  .card .en{font-size:11.5px; color:var(--dim); margin:1px 0 0; direction:ltr; text-align:right}
+  .card .what{font-size:13.5px; color:#c8c8d4; margin:8px 0 0}
+  .badge{
+    flex:0 0 auto; font-size:11px; padding:4px 9px; border-radius:999px; font-weight:700;
+    border:1px solid transparent;
+  }
+  .b-free{background:rgba(74,222,128,.12); color:var(--ok); border-color:rgba(74,222,128,.25)}
+  .b-day{background:rgba(45,212,191,.12); color:var(--teal); border-color:rgba(45,212,191,.25)}
+  .b-cred{background:rgba(251,191,36,.12); color:var(--warn); border-color:rgba(251,191,36,.25)}
+  .b-paid{background:rgba(248,113,113,.12); color:var(--bad); border-color:rgba(248,113,113,.25)}
+  .meta{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .m{font-size:11.5px; color:var(--dim); background:#0e0e14; border:1px solid var(--line); border-radius:8px; padding:3px 8px}
+  .m b{color:#cfcfda; font-weight:600}
+  .m.ok b{color:var(--ok)} .m.bad b{color:var(--bad)} .m.q b{color:var(--warn)}
+  .open{
+    display:block; margin-top:11px; text-align:center; padding:11px; border-radius:12px;
+    background:linear-gradient(145deg,#23232d,#17171e); border:1px solid #35353f;
+    color:var(--txt); text-decoration:none; font-size:14px; font-weight:600;
+  }
+  .open:active{transform:scale(.99)}
+  .empty{color:var(--dim); font-size:13.5px; text-align:center; padding:26px 0}
+  footer{margin-top:26px; font-size:11.5px; color:var(--dim); line-height:1.75}
+  footer .warnbox{background:#14100a; border:1px solid #3a2e12; border-radius:12px; padding:10px 12px; color:#d9c9a0; margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">م</div>
+      <div>
+        <h1>أدوات الذكاء الاصطناعي</h1>
+        <p>صور وفيديو في مكان واحد — كل حاجة متأكد منها</p>
+      </div>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="دوّر على أداة… (مثال: فيديو، لوجو، مجاني)" autocomplete="off">
+      <span class="ico">⌕</span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <h2 class="sec">اعمل صورة هنا <span>من غير تسجيل ولا ما تفتحش موقع تاني</span></h2>
+  <div class="gen">
+    <label for="p">اكتب اللي عايزه</label>
+    <textarea id="p" placeholder="مثال: مج سيراميك أبيض وعليه نقشة فضية، خلفية سودا، إضاءة استوديو"></textarea>
+    <div class="styles" id="styles"></div>
+    <div class="sizes" id="sizes">
+      <button class="size on" data-w="1024" data-h="1024">مربع</button>
+      <button class="size" data-w="832" data-h="1216">طولي</button>
+      <button class="size" data-w="1216" data-h="832">عرضي</button>
+    </div>
+    <button class="go" id="go">اعمل الصورة</button>
+    <div class="hint">مجاني بدون تسجيل وبدون كارت. الحد: صورة واحدة كل 45 ثانية، والصورة بيجيلها شعار صغير لـ pollinations في الركن. لو عايز جودة أعلى وبدون شعار، افتح أداة من الكروت تحت.</div>
+    <div class="out" id="out">
+      <img class="shot" id="shot" alt="">
+      <div class="status" id="st"></div>
+      <div class="row">
+        <a id="dl" download="ai-image.jpg">حمّل الصورة</a>
+        <button id="again">جرّب تاني</button>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">الأدوات <span id="count"></span></h2>
+  <div class="list" id="list"></div>
+
+  <footer>
+    <div class="warnbox">
+      سورا (Sora) اتقفلت: موقعها نفسه بيقول "Sora is no longer available" — متضيّعش وقتك عليها.
+    </div>
+    كل اللينكات وكل أرقام الاستخدام المجاني اتأكدت منها من مواقع الأدوات نفسها يوم 15 ديسمبر 2026. الأسعار والحدود بتتغير، ولو أداة بقت محجوبة عندك في مصر ابعتلي وأنا أبدلها.
+    <br>«؟» معناها إني مش متأكد 100% من الحاجة دي.
+    <br>الموقع ده بتاعك، والسورس على GitHub: <span style="direction:ltr;display:inline-block">mahrous-siam/ai-tools-hub</span>
+  </footer>
+</main>
+
+<script>
+const TOOLS = [
+  // ---------- صور ----------
+  {n:"Gemini — نانو بانانا", en:"Google Gemini", cat:"img", tier:"free", url:"https://gemini.google.com/",
+   what:"تطلب الصورة بالكلام بالعربي وهو يعملها، ويعدّل صورك (يمسح حاجة، يغيّر خلفية، يكتب نص).",
+   lim:"حدود يومية مجانية", wm:"لأ", card:"لأ", note:"الصور عليها علامة SynthID غير مرئية"},
+  {n:"ليوناردو", en:"Leonardo AI", cat:"img", tier:"day", url:"https://leonardo.ai/",
+   what:"صور بموديلات كتير + فيديو قصير، وواجهة سهلة للمنتجات واللوجو.",
+   lim:"150 توكن سريع كل يوم", wm:"لأ", card:"لأ", note:"الحساب المجاني بيبقى إبداعاته عامة"},
+  {n:"كريا", en:"Krea", cat:"img", tier:"day", url:"https://www.krea.ai/",
+   what:"أحدث الموديلات (نانو بانانا، FLUX، كلينج) في مكان واحد + رفع جودة الصور.",
+   lim:"100 وحدة كل يوم", wm:"لأ", card:"لأ", note:"مكتوب عندهم: مش محتاج كارت"},
+  {n:"أدوبي فايرفلاي", en:"Adobe Firefly", cat:"img", tier:"day", url:"https://firefly.adobe.com/",
+   what:"صور وفيديو وصوت من أدوبي، وآمن للاستخدام التجاري.",
+   lim:"توليد مجاني كل يوم", wm:"لأ", card:"لأ", note:"معاه Content Credentials"},
+  {n:"نايت كافيه", en:"NightCafe", cat:"img", tier:"day", url:"https://creator.nightcafe.studio/",
+   what:"مجتمع صور بالذكاء الاصطناعي، موديلات كتير وتحديات يومية.",
+   lim:"كريدت مجاني كل يوم", wm:"لأ", card:"لأ", note:"بيقولوا الحقوق ليك حتى في المجاني"},
+  {n:"تنسور آرت", en:"Tensor.Art", cat:"img", tier:"day", url:"https://tensor.art/",
+   what:"موديلات مفتوحة (Stable Diffusion و FLUX) وLoRA جاهزة — أقوى تحكم في التفاصيل.",
+   lim:"كريدت يومي", wm:"لأ", card:"لأ"},
+  {n:"دريمينا (كاب كات)", en:"Dreamina / CapCut", cat:"img", tier:"day", url:"https://dreamina.capcut.com/",
+   what:"صور وفيديو من فريق كاب كات، فيه قوالب ترند جاهزة.",
+   lim:"كريدت يومي", wm:"؟", card:"لأ"},
+
+  // ---------- فيديو ----------
+  {n:"جوجل فلو (Veo)", en:"Google Flow", cat:"vid", tier:"day", url:"https://labs.google/flow/about",
+   what:"أقوى فيديو مجاني: تكتب المشهد ويطلع كليب سينمائي، وتقدر تكمل على نفس الشخصية.",
+   lim:"50 كريدت كل يوم (5 كريدت = 5 ثواني 360p)", wm:"لأ", card:"لأ", note:"جربته بنفسك: الفيديو بيطلع بدون شعار"},
+  {n:"كلينج", en:"Kling AI", cat:"vid", tier:"day", url:"https://app.klingai.com/global/",
+   what:"فيديو من صورة أو من كلام، حركة الجسم والإيد منه قوية.",
+   lim:"≈66 كريدت كل يوم", wm:"نعم", card:"لأ", note:"المجاني 720p و5 ثواني، مش للاستخدام التجاري"},
+  {n:"هايلو (MiniMax)", en:"Hailuo AI", cat:"vid", tier:"cred", url:"https://hailuoai.video/",
+   what:"فيديو 2K بحركة كاميرا حلوة، وفيه موديل صور كمان.",
+   lim:"كريدت ترحيبي + اشتراك من $9.99", wm:"؟", card:"للاستمرار"},
+  {n:"فيدو", en:"Vidu", cat:"vid", tier:"cred", url:"https://www.vidu.com/",
+   what:"فيديو من صورة، وثبات الشخصية والمراجع من أقوى حاجاته.",
+   lim:"كريدت عند التسجيل + كريدت كل يوم تدخل", wm:"؟", card:"للاستمرار"},
+  {n:"رانواي", en:"Runway", cat:"vid", tier:"cred", url:"https://runwayml.com/",
+   what:"أدوات فيديو احترافية (تحريك صورة، حذف حاجة من الفيديو، كاميرا).",
+   lim:"125 كريدت مرة واحدة بس", wm:"نعم", card:"للاستمرار"},
+  {n:"بيكا", en:"Pika", cat:"vid", tier:"free", url:"https://pika.art/",
+   what:"فيديو ومؤثرات، والخطة المجانية بدون ووترمارك.",
+   lim:"خطة مجانية (كريدت باكيدج)", wm:"لأ", card:"لأ", note:"المجاني مش للاستخدام التجاري"},
+  {n:"بيكس فيرس", en:"PixVerse", cat:"vid", tier:"day", url:"https://pixverse.ai/en",
+   what:"فيديو من صورة أو نص، ومؤثرات ترند جاهزة.",
+   lim:"60 كريدت عند التسجيل + 30 كل يوم", wm:"؟", card:"لأ"},
+
+  // ---------- صوت ----------
+  {n:"سونو", en:"Suno", cat:"aud", tier:"day", url:"https://suno.com/",
+   what:"أغنية كاملة بكلماتها وغناها من وصف واحد — حلو لموسيقى إعلان منتجك.",
+   lim:"50 كريدت كل يوم", wm:"لأ", card:"لأ", note:"المجاني مش للاستخدام التجاري"},
+  {n:"إيليفن لابز", en:"ElevenLabs", cat:"aud", tier:"free", url:"https://elevenlabs.io/",
+   what:"تعليق صوتي عربي وإنجليزي طبيعي، ومنه نسخة مجانية شهريًا.",
+   lim:"10 آلاف كريدت كل شهر", wm:"لأ", card:"لأ"},
+
+  // ---------- أدوات مساعدة ----------
+  {n:"أبسكايل", en:"Upscayl", cat:"tool", tier:"free", url:"https://upscayl.org/",
+   what:"برنامج مجاني مفتوح المصدر يرفع جودة الصور القديمة أو الصغيرة على الكمبيوتر.",
+   lim:"مجاني بالكامل", wm:"لأ", card:"لأ", note:"بيتثبّت على ويندوز"},
+  {n:"فوتو روم", en:"Photoroom", cat:"tool", tier:"free", url:"https://www.photoroom.com/",
+   what:"يفصل خلفية المنتج ويحط خلفية استوديو — أسرع حاجة لصور المنتجات.",
+   lim:"≈100 تصدير في الشهر", wm:"؟", card:"لأ", note:"المجاني للاستخدام الشخصي"},
+
+  // ---------- مدفوع ----------
+  {n:"ميدجورني", en:"Midjourney", cat:"paid", tier:"paid", url:"https://www.midjourney.com/",
+   what:"أحلى شكل صور في السوق — بس مفيش نسخة مجانية خالص.",
+   lim:"من $10 في الشهر", wm:"لأ", card:"مطلوب"},
+  {n:"لوما", en:"Luma Dream Machine", cat:"paid", tier:"paid", url:"https://lumalabs.ai/",
+   what:"فيديو سينمائي ومؤثرات، بقى اشتراك بس (مفيش مجاني).",
+   lim:"من $30 في الشهر", wm:"لأ", card:"مطلوب"},
+  {n:"أيديوجرام", en:"Ideogram", cat:"paid", tier:"paid", url:"https://ideogram.ai/",
+   what:"أفضل أداة في كتابة النص جوه الصورة واللوجو. بس الحسابات الجديدة من 26 نوفمبر 2026 بتبدأ بصفر كريدت مجاني.",
+   lim:"بكريدت مدفوع", wm:"لأ", card:"مطلوب"},
+  {n:"ماجنيفيك (فري بيك)", en:"Magnific / Freepik", cat:"paid", tier:"paid", url:"https://magnific.ai/",
+   what:"رفع جودة الصور لأقصى درجة + كل موديلات الصور في مكان واحد.",
+   lim:"من $14.50 في الشهر", wm:"لأ", card:"مطلوب"}
+];
+
+const CATS = [
+  {k:"all", t:"الكل"},
+  {k:"img", t:"صور"},
+  {k:"vid", t:"فيديو"},
+  {k:"aud", t:"صوت"},
+  {k:"tool", t:"أدوات مساعدة"},
+  {k:"paid", t:"مدفوع"}
+];
+const TIER = {
+  free:{c:"b-free", t:"مجاني"},
+  day:{c:"b-day", t:"مجاني بكريدت يومي"},
+  cred:{c:"b-cred", t:"كريدت عند التسجيل"},
+  paid:{c:"b-paid", t:"مدفوع"}
+};
+
+let activeCat = "all";
+const chipsEl = document.getElementById("chips");
+CATS.forEach((c,i)=>{
+  const b = document.createElement("button");
+  b.className = "chip" + (i===0 ? " on":"");
+  b.textContent = c.t;
+  b.onclick = ()=>{
+    activeCat = c.k;
+    [...chipsEl.children].forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    render();
+  };
+  chipsEl.appendChild(b);
+});
+
+const listEl = document.getElementById("list");
+const countEl = document.getElementById("count");
+const qEl = document.getElementById("q");
+
+function esc(s){ return (s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function meta(label, val, cls){
+  return '<span class="m '+(cls||'')+'">'+label+': <b>'+esc(val)+'</b></span>';
+}
+
+function render(){
+  const q = (qEl.value||"").trim().toLowerCase();
+  const out = TOOLS.filter(t=>{
+    const okCat = activeCat==="all" || t.cat===activeCat;
+    if(!okCat) return false;
+    if(!q) return true;
+    const hay = (t.n+" "+t.en+" "+t.what+" "+t.lim+" "+TIER[t.tier].t).toLowerCase();
+    return q.split(/\s+/).every(w=>hay.includes(w));
+  });
+  countEl.textContent = out.length ? "("+out.length+" أداة)" : "";
+  if(!out.length){ listEl.innerHTML = '<div class="empty">مفيش أداة بالاسم ده. جرّب كلمة تانية زي «فيديو» أو «مجاني».</div>'; return; }
+  listEl.innerHTML = out.map(t=>{
+    const wmCls = t.wm==="لأ" ? "ok" : (t.wm==="نعم" ? "bad" : "q");
+    const cardCls = t.card==="لأ" ? "ok" : (t.card==="مطلوب" ? "bad" : "q");
+    return '<div class="card">'
+      + '<div class="top"><div><p class="nm">'+esc(t.n)+'</p><p class="en">'+esc(t.en)+'</p></div>'
+      + '<span class="badge '+TIER[t.tier].c+'">'+TIER[t.tier].t+'</span></div>'
+      + '<p class="what">'+esc(t.what)+'</p>'
+      + '<div class="meta">'+meta("الحد المجاني",t.lim)+meta("ووترمارك",t.wm,wmCls)+meta("كارت",t.card,cardCls)
+      + (t.note?'<span class="m">'+esc(t.note)+'</span>':'')+'</div>'
+      + '<a class="open" href="'+esc(t.url)+'" target="_blank" rel="noopener">افتح الأداة ↗</a>'
+      + '</div>';
+  }).join("");
+}
+qEl.addEventListener("input", render);
+render();
+
+/* ---------------- in-page generator ---------------- */
+const STYLES = [
+  {t:"صورة منتج", p:", product photo on pure black background, studio lighting, high detail"},
+  {t:"لوجو", p:", minimal luxury logo, silver metallic, black background, centered, no text"},
+  {t:"واقعي", p:", photorealistic, cinematic lighting, 35mm, sharp focus"},
+  {t:"كرتون", p:", clean vector illustration, flat colors, simple background"},
+  {t:"بوستر", p:", advertising poster layout, bold composition, dramatic light"}
+];
+let styleSuffix = "";
+const stylesEl = document.getElementById("styles");
+STYLES.forEach((s,i)=>{
+  const b = document.createElement("button");
+  b.className = "style" + (i===0?"":"");
+  b.textContent = s.t;
+  b.onclick = ()=>{
+    const on = b.classList.contains("on");
+    [...stylesEl.children].forEach(x=>x.classList.remove("on"));
+    if(on){ styleSuffix = ""; }
+    else { b.classList.add("on"); styleSuffix = s.p; }
+  };
+  stylesEl.appendChild(b);
+});
+
+let W = 1024, H = 1024;
+document.querySelectorAll(".size").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll(".size").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    W = +b.dataset.w; H = +b.dataset.h;
+  };
+});
+
+const goBtn = document.getElementById("go");
+const outEl = document.getElementById("out");
+const shotEl = document.getElementById("shot");
+const stEl = document.getElementById("st");
+const dlEl = document.getElementById("dl");
+
+function setStatus(msg, isErr){ stEl.textContent = msg || ""; stEl.className = "status" + (isErr?" err":""); }
+
+async function generate(){
+  const raw = (document.getElementById("p").value||"").trim();
+  if(raw.length < 3){ setStatus("اكتب وصف الصورة الأول (3 حروف على الأقل).", true); return; }
+  const prompt = raw + styleSuffix;
+  const seed = Math.floor(Math.random()*1e9);
+  const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt)
+    + "?width="+W+"&height="+H+"&seed="+seed+"&nologo=true&model=flux";
+  goBtn.disabled = true; outEl.classList.add("show");
+  shotEl.removeAttribute("src");
+  setStatus("بجيب الصورة… استنى ثواني.");
+  try{
+    const res = await fetch(url, {mode:"cors"});
+    if(!res.ok){
+      const ra = parseInt(res.headers.get("Retry-After")||"0",10);
+      throw new Error(res.status===402||res.status===429
+        ? "المجاني بيسمح بصورة كل 45 ثانية. استنى "+(ra||45)+" ثانية وجرّب تاني."
+        : "حصل خطأ ("+res.status+"). جرّب تاني بعد شوية.");
+    }
+    const blob = await res.blob();
+    const obj = URL.createObjectURL(blob);
+    shotEl.src = obj;
+    dlEl.href = obj;
+    dlEl.download = "ai-"+Date.now()+".jpg";
+    setStatus("جاهزة. لو عايز جودة أعلى وبدون الشعار، افتح أداة من تحت.");
+  }catch(e){
+    setStatus(e.message || "مش قادر أجيب الصورة دلوقتي. جرّب تاني.", true);
+  }finally{
+    goBtn.disabled = false;
+  }
+}
+goBtn.onclick = generate;
+document.getElementById("again").onclick = generate;
+</script>
+</body>
+</html>
