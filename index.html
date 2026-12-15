@@ -339,6 +339,22 @@ qEl.addEventListener("input", render);
 render();
 
 /* ---------------- in-page generator ---------------- */
+const QUICK = [
+  {t:"مج منتج", p:"white ceramic mug with an ornamental silver pattern, pure black background, studio lighting, product photo"},
+  {t:"لوجو فضي", p:"luxury minimal logo mark, silver metallic, pure black background, centered, no text"},
+  {t:"تيشيرت", p:"white t-shirt mockup with a bold graphic print, studio lighting, plain background"},
+  {t:"واقعي", p:"photorealistic scene, cinematic lighting, 35mm, sharp focus"},
+  {t:"بوستر", p:"advertising poster layout, bold composition, dramatic light, empty space for text"}
+];
+const quickEl = document.getElementById("quick");
+QUICK.forEach(q=>{
+  const b = document.createElement("button");
+  b.className = "style";
+  b.textContent = q.t;
+  b.onclick = ()=>{ document.getElementById("p").value = q.p; setStatus("الوصف إنجليزي جاهز — عدّل فيه براحتك."); };
+  quickEl.appendChild(b);
+});
+
 let styleSuffix = "";
 const stylesEl = document.getElementById("styles");
 STYLES.forEach((s,i)=>{
