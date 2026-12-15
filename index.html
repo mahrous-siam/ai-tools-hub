@@ -168,7 +168,7 @@
       <button class="size" data-w="1216" data-h="832">عرضي</button>
     </div>
     <button class="go" id="go">اعمل الصورة</button>
-    <div class="hint">مجاني بدون تسجيل وبدون كارت. الحد: صورة واحدة كل 45 ثانية، والصورة بيجيلها شعار صغير لـ pollinations في الركن. لو عايز جودة أعلى وبدون شعار، افتح أداة من الكروت تحت.</div>
+    <div class="hint">مجاني بدون تسجيل وبدون كارت. تكتب بالعربي وهو بيترجم الوصف للإنجليزي لوحده. الحد: صورة واحدة كل 45 ثانية، والصورة بيجيلها شعار صغير لـ pollinations في الركن. لو عايز جودة أعلى وبدون شعار، افتح أداة من الكروت تحت.<br>لو الوصف العربي طلع غريب، اكتبه إنجليزي: <span style="direction:ltr;display:inline-block">mug, t-shirt, pattern, black background, studio light</span></div>
     <div class="out" id="out">
       <img class="shot" id="shot" alt="">
       <div class="status" id="st"></div>
@@ -378,10 +378,31 @@ const dlEl = document.getElementById("dl");
 
 function setStatus(msg, isErr){ stEl.textContent = msg || ""; stEl.className = "status" + (isErr?" err":""); }
 
+function hasArabic(s){ return /[\u0600-\u06FF]/.test(s); }
+
+async function toEnglish(text){
+  if(!hasArabic(text)) return text;
+  try{
+    const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(
+      "Translate this image description to English. Reply with the English description only, no quotes, no explanation: " + text));
+    if(!r.ok) return "";
+    const t = (await r.text()).trim();
+    if(t.length > 3 && !/free limit|error|wait/i.test(t) && !hasArabic(t)) return t;
+    return "";
+  }catch(e){ return ""; }
+}
+
 async function generate(){
   const raw = (document.getElementById("p").value||"").trim();
   if(raw.length < 3){ setStatus("اكتب وصف الصورة الأول (3 حروف على الأقل).", true); return; }
-  const prompt = raw + styleSuffix;
+  let base = raw;
+  if(hasArabic(raw)){
+    setStatus("بترجم الوصف للإنجليزي…");
+    const en = await toEnglish(raw);
+    if(en){ base = en; setStatus("الوصف بالإنجليزي: " + en); }
+    else { setStatus("الترجمة مش راضية تشتغل دلوقتي — بجرّب الوصف زي ما هو.", true); }
+  }
+  const prompt = base + styleSuffix;
   const seed = Math.floor(Math.random()*1e9);
   const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt)
     + "?width="+W+"&height="+H+"&seed="+seed+"&nologo=true&model=flux";
